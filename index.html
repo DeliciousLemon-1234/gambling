@@ -3,512 +3,505 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HIGH or LOW · 카드 확률 체험</title>
+<title>HI-LO 카드 확률 체험</title>
 <style>
-:root{
-  --bg:#0f1729; --bg2:#172036; --panel:#1b2742; --line:#2b3a5c;
-  --text:#e8edf7; --muted:#8fa0c2; --accent:#5b9dff;
-  --high:#2fbf8f; --low:#f08a4b; --ok:#2fbf8f; --bad:#ef5b6b; --red:#d9455a;
-  --cw:clamp(104px,26vw,150px);
-}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%}
 body{
   font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  background:radial-gradient(1200px 700px at 50% -10%,#1d2b4d 0%,var(--bg) 60%);
-  color:var(--text);padding:16px 14px 32px;
+  background:#0d1630;color:#fff;min-height:100vh;display:flex;justify-content:center;
 }
-.wrap{max-width:860px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-h1{font-size:clamp(18px,4.5vw,24px);font-weight:800;letter-spacing:-.02em}
-h1 span{color:var(--accent)}
-.btn{
-  border:1px solid var(--line);background:var(--panel);color:var(--text);
-  padding:10px 16px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;
-  font-family:inherit;transition:transform .12s,background .2s,border-color .2s;
+button,input{font-family:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{cursor:default}
+.app{
+  width:100%;max-width:440px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:10px;
+  padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#24458f 0%,#1d3776 55%,#172c60 100%);
 }
-.btn:hover{border-color:var(--accent)}
-.btn:active{transform:scale(.97)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#06142e}
-.btn.ghost{background:transparent}
-.btn.small{padding:7px 12px;font-size:13px}
 
-.records{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.rec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}
-.rec h3{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
-.rec .v{font-size:clamp(18px,4.8vw,26px);font-weight:800;font-variant-numeric:tabular-nums}
-.rec .s{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 상단 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top .left{display:flex;gap:8px}
+.icon{background:#16295a;border:1px solid #4166b8;border-radius:10px;height:36px;padding:0 12px;font-size:13px;font-weight:700}
+.rate{border:2px solid #6fc3ff;border-radius:10px;padding:3px 10px;text-align:center;font-size:10px;color:#bfe3ff;line-height:1.2}
+.rate b{display:block;font-size:15px;color:#fff}
 
-.screen{display:none}
-.screen.active{display:block}
-.box{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,28px)}
+/* 부스 최고 기록 */
+.banner{text-align:center;line-height:1.05}
+.banner .t1{font-size:26px;font-weight:900;font-style:italic;color:#ffc93c;text-shadow:0 3px 0 #8a4b00;letter-spacing:.04em}
+.banner .t2{font-size:20px;font-weight:900;color:#8fe0ff;text-shadow:0 2px 0 #0b3b7a;margin-top:2px}
+.banner .num{font-size:30px;font-weight:900;color:#ffd75e;font-variant-numeric:tabular-nums;margin-top:4px}
+.banner .who{font-size:12px;color:#a9bff0;margin-top:3px;min-height:14px}
 
-/* start */
-.start{text-align:center}
-.start h2{font-size:clamp(20px,5vw,28px);margin-bottom:8px;letter-spacing:-.02em}
-.start p{color:var(--muted);line-height:1.6;font-size:15px}
-.rules{display:inline-block;text-align:left;margin:16px 0;color:var(--muted);font-size:14px;line-height:1.8}
-.rules b{color:var(--text)}
-.field{margin:14px 0}
-.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
-.seg{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.seg button{min-width:72px}
-.seg button.on{background:var(--accent);border-color:var(--accent);color:#06142e}
-input[type=text]{
-  background:var(--panel);border:1px solid var(--line);color:var(--text);
-  padding:11px 14px;border-radius:12px;font-size:15px;width:220px;max-width:100%;
-  text-align:center;font-family:inherit;outline:none;
-}
-input[type=text]:focus{border-color:var(--accent)}
-.toggle{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;cursor:pointer;user-select:none}
-.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+.records{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}
+.records>div{background:#162b60;border-radius:10px;padding:6px 8px;text-align:center;min-width:0}
+.records small{display:block;font-size:11px;color:#8fa8e0}
+.records b{font-size:15px;font-variant-numeric:tabular-nums}
+.records input{width:100%;background:transparent;border:none;outline:none;color:#fff;font-size:14px;font-weight:700;text-align:center}
 
-/* play */
-.progress{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.bar{flex:1;height:8px;background:var(--panel);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
-.progress span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.stage{display:flex;justify-content:center;align-items:center;gap:clamp(14px,5vw,44px);margin:6px 0 20px}
-.slot{text-align:center}
-.slot .lb{font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600}
-.arrow{font-size:28px;color:var(--muted)}
+/* 지난 카드 */
+.history{display:flex;gap:5px;overflow-x:auto;min-height:62px;scrollbar-width:none}
+.history::-webkit-scrollbar{display:none}
+.mini{flex:0 0 40px;background:#fff;color:#161b2b;border-radius:6px;border:2px solid #d9b55b;text-align:center;font-weight:800;font-size:15px;line-height:1.05;padding-top:3px;height:60px}
+.mini.red{color:#d3263f}
+.mini i{display:block;font-style:normal;font-size:12px}
+.mini em{display:block;font-style:normal;font-size:9px;margin:3px 2px 0;border-radius:8px;padding:2px 0;color:#fff;background:#60729f}
+.mini em.ok{background:#1fa976}
+.mini em.bad{background:#df4357}
 
-.card{
-  width:var(--cw);aspect-ratio:5/7;perspective:900px;position:relative;
-  background:none;border:none;padding:0;font-family:inherit;display:block;
-}
-.card-inner{
-  position:absolute;inset:0;transform-style:preserve-3d;
-  transition:transform .8s cubic-bezier(.3,.9,.3,1);
-}
-.card.flipped .card-inner{transform:rotateY(180deg)}
-.face{
-  position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  box-shadow:0 10px 24px rgba(0,0,0,.4);overflow:hidden;
-}
-.front{background:#f5f7fb;color:#1a2238;transform:rotateY(180deg)}
-.front.red{color:var(--red)}
-.back{
-  background:
-    repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 6px,transparent 6px 12px),
-    linear-gradient(145deg,#2c4a86,#1a2d57);
-  border:3px solid #e8edf7;
-}
-.back::after{
-  content:"?";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:calc(var(--cw)*.42);font-weight:800;color:rgba(255,255,255,.75);
-}
-.corner{position:absolute;line-height:1;text-align:center;font-weight:800;font-size:calc(var(--cw)*.17)}
-.corner small{display:block;font-size:.85em;margin-top:2px;font-weight:400}
-.corner.tl{top:8%;left:9%}
-.corner.br{bottom:8%;right:9%;transform:rotate(180deg)}
-.pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.5)}
+/* 게임판 */
+.board{background:#1a316d;border:1px solid #3a5cab;border-radius:16px;padding:12px}
+.edge{font-size:11px;font-weight:800;color:#9fb6ee;letter-spacing:.08em}
+.play{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin:8px 0 14px;align-items:stretch}
 
-.card.pickable{cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
-.card.pickable .back{box-shadow:0 0 0 3px var(--accent),0 10px 24px rgba(0,0,0,.4)}
-.card.shake{animation:shake .4s}
-@keyframes pulse{50%{transform:translateY(-6px)}}
+.card{position:relative;width:100%;aspect-ratio:5/7;align-self:center;background:none;border:none;perspective:1000px;display:block}
+.stack{position:absolute;inset:0;border-radius:12px;box-shadow:0 3px 0 #b9c0d0,0 5px 0 #fff,0 8px 0 #b9c0d0,0 10px 0 #fff,0 18px 22px rgba(0,0,0,.35)}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .38s ease-in-out}
+.card.down .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:#f4f5f8;color:#14161f}
+.front.red{color:#d3263f}
+.front .rank{position:absolute;top:6%;left:9%;text-align:center;line-height:1;font-weight:800;font-size:clamp(34px,12vw,56px)}
+.front .rank span{display:block;font-size:.8em;margin-top:4px}
+.front .big{position:absolute;right:8%;bottom:3%;font-size:clamp(78px,27vw,124px);line-height:1}
+.back{transform:rotateY(180deg);background:#f4f5f8;padding:7px}
+.back svg{width:100%;height:100%;display:block;border-radius:7px}
+.card.ready{cursor:pointer;animation:float 1.3s ease-in-out infinite}
+.card.ready .stack{box-shadow:0 0 0 4px #ffd75e,0 0 24px #ffd75e}
+.card.shake{animation:shake .35s}
+.tap{position:absolute;left:6%;right:6%;top:45%;background:rgba(13,22,48,.88);border-radius:20px;padding:8px 4px;font-size:13px;font-weight:800;display:none;z-index:2;color:#fff}
+.card.ready .tap{display:block}
+@keyframes float{50%{transform:translateY(-5px)}}
 @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.enter{animation:enter .45s ease-out}
-@keyframes enter{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto}
-.choice{
-  border:2px solid var(--line);background:var(--panel);color:var(--text);
-  border-radius:16px;padding:14px 8px;cursor:pointer;font-family:inherit;
-  display:flex;flex-direction:column;align-items:center;gap:2px;
-  transition:transform .12s,border-color .2s,background .2s;
+.side{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.skip{background:#3d6fd1;border:none;border-radius:20px;padding:8px 4px;font-size:12px;font-weight:700}
+.skip:disabled{opacity:.4}
+.choice{border:none;padding:0 4px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:filter .2s,transform .12s}
+.choice b{font-size:26px;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.choice small{font-size:11px;font-weight:800;letter-spacing:.1em}
+.choice span{background:rgba(0,0,0,.55);border-radius:6px;font-size:12px;font-weight:800;padding:2px 8px;margin-top:3px;font-variant-numeric:tabular-nums}
+.choice.high{background:linear-gradient(#ffc62e,#e08b00);clip-path:polygon(0 20%,50% 0,100% 20%,100% 100%,0 100%);padding-top:12px}
+.choice.low{background:linear-gradient(#ff4f96,#c9145c);clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);padding-bottom:12px}
+.choice:active:not(:disabled){transform:scale(.96)}
+.choice:disabled{filter:brightness(.6) saturate(.7)}
+.choice.sel{filter:brightness(1.15) drop-shadow(0 0 0 #fff);outline:4px solid #fff;outline-offset:-8px}
+.choice.dim{filter:brightness(.55)}
+
+.streak{text-align:center;font-size:14px;color:#c3d3fa;margin-top:8px}
+.streak b{font-size:28px;color:#ffd75e;margin-left:8px;vertical-align:-3px}
+
+.msg{text-align:center;min-height:38px;font-size:14px;line-height:1.35;color:#c3d3fa;display:flex;align-items:center;justify-content:center}
+.msg.ok{color:#5df0b4;font-weight:800;font-size:16px}
+.msg.bad{color:#ff8b9a;font-weight:800;font-size:16px}
+
+/* 하단 */
+.bottom{margin-top:auto}
+.info{display:flex;justify-content:space-between;font-size:13px;color:#a9bff0;margin-bottom:6px}
+.info b{color:#ffd75e}
+.controls{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:#3173df;border-radius:12px;height:58px;padding:0 6px}
+.stepper button{width:44px;height:44px;background:none;border:none;font-size:28px;font-weight:700}
+.stepper button:disabled{opacity:.35}
+.stepper div{text-align:center;font-size:11px;color:#d6e6ff}
+.stepper b{display:block;font-size:17px;color:#fff}
+.main{border:none;border-radius:12px;font-size:18px;font-weight:900;background:linear-gradient(#73d93b,#3ba614)}
+.main.stop{background:linear-gradient(#e2506a,#a8223f)}
+
+/* 팝업 */
+.overlay{position:fixed;inset:0;background:rgba(5,10,28,.82);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px 12px;z-index:10}
+.overlay.open{display:flex}
+.modal{width:100%;max-width:416px;background:#1a316d;border:1px solid #4a6cbc;border-radius:18px;padding:18px;margin:auto}
+.modal h2{text-align:center;font-size:20px}
+.sub{text-align:center;font-size:12px;color:#a9bff0;margin:4px 0 12px}
+.badges{text-align:center;color:#ffd75e;font-weight:800;font-size:14px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stats div{background:#14265a;border-radius:10px;padding:8px 2px;text-align:center}
+.stats b{display:block;font-size:19px}
+.stats small{font-size:10px;color:#8fa8e0}
+.panel{background:#14265a;border-radius:12px;padding:12px;margin-bottom:10px}
+.panel h3{font-size:14px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:92px 1fr 40px;gap:8px;align-items:center;font-size:12px;color:#b7c9f5;margin-bottom:7px}
+.row .tr{height:9px;background:#0b1638;border-radius:9px;overflow:hidden}
+.row i{display:block;height:100%}
+.row b{text-align:right;color:#fff}
+.panel p{font-size:13px;line-height:1.6;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}
+th,td{padding:6px 2px;border-bottom:1px solid #2c4589}
+th{color:#8fa8e0}
+.okc{color:#5df0b4;font-weight:800}.badc{color:#ff8b9a;font-weight:800}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foot button,.wide{border:none;border-radius:10px;padding:12px;font-weight:800;font-size:14px;background:#3173df}
+.wide{width:100%;margin-top:8px}
+.wide.danger{background:#a8223f}
+.check{display:flex;align-items:center;justify-content:space-between;background:#14265a;padding:12px;border-radius:10px;margin-top:12px;font-size:14px}
+.check input{width:20px;height:20px}
+
+@media (max-height:700px){
+  .banner .t1{font-size:20px}.banner .t2{font-size:15px}.banner .num{font-size:22px}
+  .choice{height:86px}
+  .card{width:86%;justify-self:center}
 }
-.choice .ar{font-size:26px;line-height:1}
-.choice .nm{font-size:clamp(20px,5.5vw,26px);font-weight:800;letter-spacing:.03em}
-.choice .pr{font-size:13px;color:var(--muted);min-height:18px}
-.choice.high .ar,.choice.high .nm{color:var(--high)}
-.choice.low .ar,.choice.low .nm{color:var(--low)}
-.choice:hover:not(:disabled){transform:translateY(-2px)}
-.choice.high.sel{border-color:var(--high);background:rgba(47,191,143,.14)}
-.choice.low.sel{border-color:var(--low);background:rgba(240,138,75,.14)}
-.choice:disabled{opacity:.35;cursor:not-allowed}
-.choice.lock{pointer-events:none}
-
-.msg{text-align:center;min-height:52px;margin:16px 0 8px;font-size:15px;color:var(--muted);line-height:1.5}
-.msg.ok{color:var(--ok);font-weight:700}
-.msg.bad{color:var(--bad);font-weight:700}
-.msg big{display:block;font-size:22px;margin-bottom:2px}
-.actions{text-align:center;min-height:46px}
-
-/* result */
-.result h2{text-align:center;font-size:clamp(20px,5vw,26px);margin-bottom:4px}
-.result .sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:16px}
-.badges{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.badge{background:rgba(91,157,255,.16);border:1px solid var(--accent);color:var(--accent);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
-.stat .n{font-size:clamp(18px,5vw,26px);font-weight:800;font-variant-numeric:tabular-nums}
-.stat .l{font-size:12px;color:var(--muted);margin-top:3px}
-.analysis{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
-.analysis h3{font-size:15px;margin-bottom:10px}
-.cmp{display:grid;gap:9px}
-.cmp .row{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-.cmp .tr{height:10px;background:#0f1729;border-radius:99px;overflow:hidden}
-.cmp .tr i{display:block;height:100%;border-radius:99px;width:0;transition:width .9s}
-.cmp .val{text-align:right;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
-.insight{margin-top:12px;font-size:14px;line-height:1.65;color:var(--text)}
-.insight p+p{margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-weight:600}
-td.ok{color:var(--ok);font-weight:700}
-td.bad{color:var(--bad);font-weight:700}
-.redtxt{color:#ff8497}
-.tbl{overflow-x:auto}
-.foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.admin{margin-top:22px;text-align:center}
-.admin button{background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit}
-
-@media (max-width:520px){
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .cmp .row{grid-template-columns:80px 1fr 46px}
-  .rec{padding:9px 8px}
+@media (min-width:600px){
+  body{align-items:center;padding:20px}
+  .app{min-height:0;border-radius:24px;border:1px solid #3a5cab;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 }
-@media (prefers-reduced-motion:reduce){
-  .card-inner{transition-duration:.01s}.card.pickable{animation:none}
-}
+@media (prefers-reduced-motion:reduce){.card.ready{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>HIGH <span>or</span> LOW <span style="font-weight:500;font-size:.7em;color:var(--muted)">카드 확률 체험</span></h1>
-    <button class="btn small" id="btnNext">다음 참가자</button>
-  </header>
-
-  <section class="records" aria-label="기록">
-    <div class="rec"><h3>현재 기록</h3><div class="v" id="recCur">0 / 0</div><div class="s" id="recCurS">연속 0 · 최고 연속 0</div></div>
-    <div class="rec"><h3>개인 최고</h3><div class="v" id="recMe">-</div><div class="s" id="recMeS">기록 없음</div></div>
-    <div class="rec"><h3>🏆 부스 최고</h3><div class="v" id="recBooth">-</div><div class="s" id="recBoothS">기록 없음</div></div>
-  </section>
-
-  <!-- 시작 화면 -->
-  <section class="screen active box start" id="scStart">
-    <h2>다음 카드는 더 클까, 작을까?</h2>
-    <p>현재 카드와 비교해 다음 카드가 HIGH인지 LOW인지 맞혀 보세요.</p>
-    <div class="rules">
-      · 조커 제외 52장, <b>A=1 · J=11 · Q=12 · K=13</b><br>
-      · 매번 새로운 카드 팩에서 추첨<br>
-      · 현재 카드와 <b>같은 숫자는 추첨에서 제외</b> (무승부 없음)
+<main class="app">
+  <div class="top">
+    <div class="left">
+      <button class="icon" id="btnSetting" aria-label="설정">⚙</button>
+      <button class="icon" id="btnNext">👤 다음 참가자</button>
     </div>
-    <div class="field">
-      <label>라운드 수</label>
-      <div class="seg" id="segRounds">
-        <button class="btn" data-r="5">5</button>
-        <button class="btn on" data-r="10">10</button>
-        <button class="btn" data-r="15">15</button>
-        <button class="btn" data-r="20">20</button>
+    <div class="rate">정답률<b id="rate">0%</b></div>
+  </div>
+
+  <div class="banner">
+    <div class="t1">HI-LO</div>
+    <div class="t2">🏆 부스 최고 기록</div>
+    <div class="num" id="boothNum">-</div>
+    <div class="who" id="boothWho"></div>
+  </div>
+
+  <div class="records">
+    <div><small>현재 기록</small><b id="recCur">0 / 0</b></div>
+    <div><small>개인 최고</small><b id="recMe">-</b></div>
+    <div><small>닉네임</small><input id="nick" maxlength="10" placeholder="입력" autocomplete="off"></div>
+  </div>
+
+  <div class="history" id="history" aria-label="지난 카드"></div>
+
+  <div class="board">
+    <div class="edge">K HIGH</div>
+    <div class="play">
+      <button class="card down" id="card" aria-label="카드">
+        <div class="stack"></div>
+        <div class="inner">
+          <div class="face front" id="front"></div>
+          <div class="face back">
+            <svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="100" height="140" fill="#b9213c"/>
+              <rect x="6" y="6" width="88" height="128" rx="6" fill="none" stroke="#f06a7d" stroke-width="2.5"/>
+              <g fill="none" stroke="#f06a7d" stroke-width="2.5">
+                <path d="M50 30Q62 52 50 70Q38 52 50 30ZM50 110Q62 88 50 70Q38 88 50 110ZM16 70Q34 58 50 70Q34 82 16 70ZM84 70Q66 58 50 70Q66 82 84 70Z"/>
+                <circle cx="50" cy="70" r="27"/>
+                <path d="M14 14Q34 18 32 38Q12 36 14 14ZM86 14Q66 18 68 38Q88 36 86 14ZM14 126Q34 122 32 102Q12 104 14 126ZM86 126Q66 122 68 102Q88 104 86 126Z"/>
+              </g>
+              <circle cx="50" cy="70" r="7" fill="#f06a7d"/>
+            </svg>
+          </div>
+        </div>
+        <div class="tap">눌러서 다음 카드 공개</div>
+      </button>
+      <div class="side">
+        <button class="skip" id="btnSkip" disabled>건너뛰기 ▶▶ <span id="skipLeft">3</span></button>
+        <button class="choice high" id="btnHigh" disabled><b>높은</b><small>HIGH</small><span id="prHigh">0.00%</span></button>
+        <button class="choice low" id="btnLow" disabled><small>LOW</small><b>낮은</b><span id="prLow">0.00%</span></button>
       </div>
     </div>
-    <div class="field">
-      <label>닉네임 (선택)</label>
-      <input type="text" id="nick" maxlength="10" placeholder="예: 3학년 2반 민수" autocomplete="off">
-    </div>
-    <div class="field">
-      <label class="toggle"><input type="checkbox" id="hint" checked> 확률 힌트 보기</label>
-    </div>
-    <button class="btn primary" id="btnStart" style="font-size:18px;padding:14px 34px;margin-top:6px">게임 시작</button>
-  </section>
+    <div class="edge">A LOW</div>
+    <div class="streak">연속 정답<b id="streak">0</b></div>
+  </div>
 
-  <!-- 플레이 화면 -->
-  <section class="screen box" id="scPlay">
-    <div class="progress"><div class="bar"><i id="barFill"></i></div><span id="roundTxt">1 / 10</span></div>
-    <div class="stage">
-      <div class="slot"><div class="lb">현재 카드</div>
-        <div class="card flipped" id="cardCur"><div class="card-inner"><div class="face back"></div><div class="face front" id="curFront"></div></div></div>
-      </div>
-      <div class="arrow">→</div>
-      <div class="slot"><div class="lb">다음 카드</div>
-        <button class="card" id="cardNext" aria-label="다음 카드 공개"><div class="card-inner"><div class="face back"></div><div class="face front" id="nextFront"></div></div></button>
-      </div>
-    </div>
-    <div class="choices">
-      <button class="choice high" id="btnHigh"><span class="ar">▲</span><span class="nm">HIGH</span><span class="pr" id="prHigh"></span></button>
-      <button class="choice low" id="btnLow"><span class="ar">▼</span><span class="nm">LOW</span><span class="pr" id="prLow"></span></button>
-    </div>
-    <div class="msg" id="msg">HIGH 또는 LOW를 선택하세요.</div>
-    <div class="actions"><button class="btn primary" id="btnAfter" style="display:none"></button></div>
-  </section>
+  <div class="msg" id="msg" aria-live="polite"></div>
 
-  <!-- 결과 화면 -->
-  <section class="screen box result" id="scResult">
-    <h2 id="resTitle">게임 종료</h2>
+  <div class="bottom">
+    <div class="info"><span>라운드 <b id="roundTxt">0 / 10</b></span><span>정답 <b id="score">0</b></span></div>
+    <div class="controls">
+      <div class="stepper">
+        <button id="btnMinus" aria-label="라운드 줄이기">−</button>
+        <div>라운드 수<b id="roundsSet">10</b></div>
+        <button id="btnPlus" aria-label="라운드 늘리기">+</button>
+      </div>
+      <button class="main" id="btnMain">▶ 시작</button>
+    </div>
+  </div>
+</main>
+
+<!-- 결과 -->
+<div class="overlay" id="ovResult">
+  <div class="modal">
+    <h2 id="resTitle"></h2>
     <div class="sub" id="resSub"></div>
     <div class="badges" id="badges"></div>
     <div class="stats">
-      <div class="stat"><div class="n" id="stScore">0</div><div class="l">정답 수</div></div>
-      <div class="stat"><div class="n" id="stAcc">0%</div><div class="l">정답률</div></div>
-      <div class="stat"><div class="n" id="stStreak">0</div><div class="l">최고 연속 정답</div></div>
-      <div class="stat"><div class="n" id="stOpt">0%</div><div class="l">유리한 쪽 선택률</div></div>
+      <div><b id="stScore"></b><small>정답 수</small></div>
+      <div><b id="stAcc"></b><small>정답률</small></div>
+      <div><b id="stStreak"></b><small>최고 연속</small></div>
+      <div><b id="stOpt"></b><small>유리한 선택</small></div>
     </div>
-    <div class="analysis">
-      <h3>📊 확률 분석</h3>
-      <div class="cmp" id="cmp"></div>
-      <div class="insight" id="insight"></div>
+    <div class="panel"><h3>📊 확률 분석</h3><div id="cmp"></div><div id="insight"></div></div>
+    <div class="panel"><h3>라운드별 기록</h3>
+      <table><thead><tr><th>#</th><th>기준</th><th>선택</th><th>공개</th><th>확률</th><th>결과</th></tr></thead><tbody id="tbody"></tbody></table>
     </div>
-    <div class="analysis">
-      <h3>라운드별 기록</h3>
-      <div class="tbl"><table><thead><tr><th>#</th><th>기준</th><th>선택</th><th>공개</th><th>선택 확률</th><th>결과</th></tr></thead><tbody id="tbody"></tbody></table></div>
-    </div>
-    <div class="foot">
-      <button class="btn primary" id="btnAgain">같은 참가자 다시 도전</button>
-      <button class="btn" id="btnNext2">다음 참가자</button>
-    </div>
-  </section>
+    <div class="foot"><button id="btnAgain">다시 도전</button><button id="btnNext2">다음 참가자</button></div>
+    <button class="wide" id="btnClose">닫기</button>
+  </div>
+</div>
 
-  <div class="admin"><button id="btnReset">부스 기록 초기화(운영자)</button></div>
+<!-- 설정 -->
+<div class="overlay" id="ovSetting">
+  <div class="modal">
+    <h2>설정 · 규칙</h2>
+    <div class="panel" style="margin-top:12px">
+      <p>· 조커 제외, A=1 · J=11 · Q=12 · K=13</p>
+      <p>· 매번 새로운 카드 팩에서 추첨</p>
+      <p>· 현재 카드와 같은 숫자는 제외</p>
+      <p>· HIGH/LOW 선택 → 카드를 눌러 공개</p>
+      <p>· 건너뛰기는 게임당 3번 (라운드에 미포함)</p>
+    </div>
+    <label class="check">확률 힌트 보기<input type="checkbox" id="hint" checked></label>
+    <button class="wide danger" id="btnReset">부스 기록 초기화 (운영자)</button>
+    <button class="wide" id="btnSettingClose">닫기</button>
+  </div>
 </div>
 
 <script>
 (() => {
   'use strict';
   const SUITS = [{s:'♠',red:false},{s:'♥',red:true},{s:'♦',red:true},{s:'♣',red:false}];
-  const LABEL = r => ({1:'A',11:'J',12:'Q',13:'K'}[r] || String(r));
+  const ROUNDS = [5,10,15,20];
+  const SKIPS = 3;
   const KEY = 'cardProbBooth.v1';
   const $ = id => document.getElementById(id);
+  const label = r => ({1:'A',11:'J',12:'Q',13:'K'}[r] || String(r));
+  const pct = x => Math.round(x*100)+'%';
 
-  const S = {
-    rounds:10, round:0, base:null, next:null, choice:null, phase:'start',
-    score:0, streak:0, maxStreak:0, log:[], nick:'', personal:{}, hint:true
-  };
+  const S = { rounds:10, phase:'idle', base:null, choice:null, score:0, streak:0, maxStreak:0, skips:SKIPS, log:[], personal:{} };
+  let timer = null;
 
-  /* ---------- 저장소 ---------- */
-  function loadBooth(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
-  function saveBooth(d){ try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} }
+  /* ---------- 저장 ---------- */
+  const loadBooth = () => { try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } };
+  const saveBooth = d => { try{ localStorage.setItem(KEY, JSON.stringify(d)); }catch(e){} };
   const better = (a,b) => !b || a.score>b.score || (a.score===b.score && a.maxStreak>b.maxStreak);
 
   /* ---------- 카드 ---------- */
-  function newDeck(){
-    const d=[]; SUITS.forEach(su=>{ for(let r=1;r<=13;r++) d.push({r,s:su.s,red:su.red}); });
-    return d;
-  }
-  function drawFirst(){ const d=newDeck(); return d[Math.floor(Math.random()*d.length)]; }
-  function drawNext(base){
-    const d=newDeck().filter(c=>c.r!==base.r);   // 같은 숫자 제외
-    return d[Math.floor(Math.random()*d.length)];
-  }
-  function probs(r){ return { high:(13-r)*4/48, low:(r-1)*4/48 }; }
-  function faceHTML(c){
-    const l=LABEL(c.r);
-    return `<div class="corner tl">${l}<small>${c.s}</small></div><div class="pip">${c.s}</div><div class="corner br">${l}<small>${c.s}</small></div>`;
-  }
-  function setFace(el,c){ el.innerHTML=faceHTML(c); el.classList.toggle('red',c.red); }
+  const newDeck = () => SUITS.flatMap(su => Array.from({length:13},(_,i)=>({r:i+1,s:su.s,red:su.red})));
+  const pick = d => d[Math.floor(Math.random()*d.length)];
+  const draw = base => pick(newDeck().filter(c => !base || c.r!==base.r));   // 같은 숫자 제외
+  const probs = r => ({ high:(13-r)/12, low:(r-1)/12 });
 
-  /* ---------- 화면 ---------- */
-  function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
-  const pct = x => Math.round(x*100)+'%';
-
-  function renderRecords(){
-    $('recCur').textContent = `${S.score} / ${S.phase==='start'?0:S.log.length}`;
-    $('recCurS').textContent = `연속 ${S.streak} · 최고 연속 ${S.maxStreak}`;
-    const me=S.personal[S.rounds], b=loadBooth()[S.rounds];
-    $('recMe').textContent = me ? `${me.score} / ${S.rounds}` : '-';
-    $('recMeS').textContent = me ? `최고 연속 ${me.maxStreak}` : `${S.rounds}라운드 기록 없음`;
-    $('recBooth').textContent = b ? `${b.score} / ${S.rounds}` : '-';
-    $('recBoothS').textContent = b ? `${b.name} · 연속 ${b.maxStreak}` : `${S.rounds}라운드 기록 없음`;
+  function setFace(c){
+    const f=$('front');
+    f.className='face front'+(c.red?' red':'');
+    f.innerHTML=`<div class="rank">${label(c.r)}<span>${c.s}</span></div><div class="big">${c.s}</div>`;
+    $('card').setAttribute('aria-label',`현재 카드 ${c.s} ${label(c.r)}`);
   }
 
-  function resetGameState(){
-    S.round=0; S.score=0; S.streak=0; S.maxStreak=0; S.log=[]; S.choice=null; S.next=null;
+  function addHistory(c,text,cls){
+    const d=document.createElement('div');
+    d.className='mini'+(c.red?' red':'');
+    d.innerHTML=`${label(c.r)}<i>${c.s}</i><em class="${cls||''}">${text}</em>`;
+    $('history').appendChild(d);
+    $('history').scrollLeft=$('history').scrollWidth;
   }
 
-  function startGame(){
-    S.nick = $('nick').value.trim() || '참가자';
-    S.hint = $('hint').checked;
-    resetGameState();
-    S.base = drawFirst();
-    S.phase='play';
-    show('scPlay');
-    setupRound(true);
+  function setMsg(text,cls){ const m=$('msg'); m.className='msg'+(cls?' '+cls:''); m.textContent=text; }
+
+  /* ---------- 화면 갱신 ---------- */
+  function render(){
+    const n=S.rounds, done=S.log.length;
+    const playing=!['idle','end'].includes(S.phase);
+    const canChoose=S.phase==='choose'||S.phase==='picked';
+    const booth=loadBooth()[n], me=S.personal[n];
+
+    $('boothNum').textContent = booth ? `${booth.score} / ${n}` : '-';
+    $('boothWho').textContent = booth ? `${booth.name} · 최고 연속 ${booth.maxStreak}` : `${n}라운드 첫 기록에 도전하세요`;
+    $('recCur').textContent = `${S.score} / ${done}`;
+    $('recMe').textContent = me ? `${me.score} / ${n}` : '-';
+    $('rate').textContent = done ? pct(S.score/done) : '0%';
+    $('streak').textContent = S.streak;
+    $('score').textContent = S.score;
+    $('roundTxt').textContent = `${playing ? Math.min(done+1,n) : done} / ${n}`;
+    $('roundsSet').textContent = n;
+    $('btnMinus').disabled = playing || n===ROUNDS[0];
+    $('btnPlus').disabled = playing || n===ROUNDS[ROUNDS.length-1];
+    $('nick').disabled = playing;
+
+    const p = canChoose ? probs(S.base.r) : {high:0,low:0};
+    const hint = $('hint').checked;
+    ['high','low'].forEach(k=>{
+      const Name = k==='high'?'High':'Low';
+      const b=$('btn'+Name);
+      b.disabled = !canChoose || p[k]===0;
+      b.classList.toggle('sel', S.choice===k);
+      b.classList.toggle('dim', !!S.choice && S.choice!==k);
+      $('pr'+Name).textContent = hint ? (p[k]*100).toFixed(2)+'%' : '?';
+    });
+    $('btnSkip').disabled = !canChoose || S.skips===0;
+    $('skipLeft').textContent = S.skips;
+    $('card').classList.toggle('ready', S.phase==='picked');
+
+    const main=$('btnMain');
+    main.textContent = playing ? '■ 그만하기' : '▶ 시작';
+    main.classList.toggle('stop', playing);
   }
 
-  function setupRound(first){
-    S.round++; S.choice=null; S.next=null; S.phase='choose';
-    const cardCur=$('cardCur'), cardNext=$('cardNext');
-    setFace($('curFront'),S.base);
-    cardNext.classList.remove('flipped','pickable');
-    $('nextFront').innerHTML='';
-    cardCur.classList.remove('enter'); void cardCur.offsetWidth; cardCur.classList.add('enter');
-    $('roundTxt').textContent=`${S.round} / ${S.rounds}`;
-    $('barFill').style.width=((S.round-1)/S.rounds*100)+'%';
-    const p=probs(S.base.r);
-    const hi=$('btnHigh'), lo=$('btnLow');
-    [hi,lo].forEach(b=>{b.classList.remove('sel','lock');});
-    hi.disabled = p.high===0; lo.disabled = p.low===0;
-    $('prHigh').textContent = S.hint ? (p.high===0?'불가능':'확률 '+pct(p.high)) : '';
-    $('prLow').textContent  = S.hint ? (p.low===0?'불가능':'확률 '+pct(p.low)) : '';
-    setMsg('HIGH 또는 LOW를 선택하세요.');
-    $('btnAfter').style.display='none';
-    renderRecords();
+  /* ---------- 진행 ---------- */
+  function reset(){
+    clearTimeout(timer);
+    Object.assign(S,{phase:'idle',base:null,choice:null,score:0,streak:0,maxStreak:0,skips:SKIPS,log:[]});
+    $('history').innerHTML='';
+    $('card').classList.add('down');
+    $('card').classList.remove('shake');
+    setMsg('시작 버튼을 눌러 주세요.');
+    render();
   }
 
-  function setMsg(html,cls){ const m=$('msg'); m.className='msg'+(cls?' '+cls:''); m.innerHTML=html; }
+  function start(){
+    reset();
+    S.phase='revealing';
+    S.base=draw();
+    setFace(S.base);
+    $('card').classList.remove('down');
+    addHistory(S.base,'시작');
+    timer=setTimeout(()=>{ S.phase='choose'; setMsg('다음 카드는 더 높을까요, 낮을까요?'); render(); },400);
+    render();
+  }
 
-  function choose(c){
-    if(S.phase!=='choose' && S.phase!=='picked') return;
-    S.choice=c; S.phase='picked';
-    $('btnHigh').classList.toggle('sel',c==='high');
-    $('btnLow').classList.toggle('sel',c==='low');
-    $('cardNext').classList.add('pickable');
-    setMsg(`<b>${c.toUpperCase()}</b> 선택! 오른쪽 <b>다음 카드를 눌러</b> 공개하세요.`);
+  function choose(k){
+    if(S.phase!=='choose'&&S.phase!=='picked') return;
+    if(probs(S.base.r)[k]===0) return;
+    S.choice=k; S.phase='picked';
+    setMsg(`${k.toUpperCase()} 선택! 카드를 눌러 공개하세요.`);
+    render();
+  }
+
+  // 카드를 뒤집은 상태에서 앞면을 바꾼 뒤 다시 공개
+  function flipTo(card,after){
+    S.phase='revealing';
+    $('card').classList.add('down');
+    render();
+    timer=setTimeout(()=>{
+      setFace(card);
+      $('card').classList.remove('down');
+      timer=setTimeout(after,420);
+    },400);
   }
 
   function reveal(){
-    const cardNext=$('cardNext');
     if(S.phase==='choose'){
-      cardNext.classList.remove('shake'); void cardNext.offsetWidth; cardNext.classList.add('shake');
-      setMsg('먼저 HIGH 또는 LOW를 선택해야 해요.');
+      const c=$('card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+      setMsg('먼저 HIGH 또는 LOW를 선택해 주세요.');
       return;
     }
     if(S.phase!=='picked') return;
-    S.phase='revealing';
-    S.next=drawNext(S.base);
-    setFace($('nextFront'),S.next);
-    cardNext.classList.remove('pickable');
-    $('btnHigh').classList.add('lock'); $('btnLow').classList.add('lock');
-    cardNext.classList.add('flipped');
-    setTimeout(finishRound,850);
+    const base=S.base, choice=S.choice, next=draw(base);
+    flipTo(next,()=>{
+      const p=probs(base.r), ok=(next.r>base.r?'high':'low')===choice;
+      S.log.push({base,next,choice,ok,p:p[choice],best:Math.max(p.high,p.low)});
+      if(ok){ S.score++; S.streak++; S.maxStreak=Math.max(S.maxStreak,S.streak); }
+      else S.streak=0;
+      addHistory(next, ok?'정답':'오답', ok?'ok':'bad');
+      S.base=next; S.choice=null;            // 공개된 카드가 다음 기준
+      setMsg(`${ok?'정답! 🎉':'아쉬워요'}  ${label(base.r)} → ${label(next.r)}`, ok?'ok':'bad');
+      if(S.log.length>=S.rounds){ S.phase='end'; finish(); }
+      else S.phase='choose';
+      render();
+    });
   }
 
-  function finishRound(){
-    const p=probs(S.base.r);
-    const actual = S.next.r>S.base.r ? 'high':'low';
-    const ok = actual===S.choice;
-    const pChosen = p[S.choice], pBest=Math.max(p.high,p.low);
-    S.log.push({base:S.base,next:S.next,choice:S.choice,ok,pChosen,pBest});
-    if(ok){ S.score++; S.streak++; S.maxStreak=Math.max(S.maxStreak,S.streak); }
-    else S.streak=0;
-    const cmp = `${LABEL(S.base.r)}(${S.base.r}) → ${LABEL(S.next.r)}(${S.next.r})`;
-    setMsg(ok
-      ? `<big>정답! 🎉</big>${cmp}${S.streak>1?` · ${S.streak}연속 정답`:''}`
-      : `<big>아쉬워요</big>${cmp} · 정답은 ${actual.toUpperCase()}`, ok?'ok':'bad');
-    $('barFill').style.width=(S.round/S.rounds*100)+'%';
-    const btn=$('btnAfter'); btn.style.display='inline-block';
-    btn.textContent = S.round>=S.rounds ? '결과 보기' : '다음 라운드';
-    S.phase='done';
-    renderRecords();
+  function skip(){
+    if((S.phase!=='choose'&&S.phase!=='picked')||S.skips===0) return;
+    const next=draw(S.base);
+    S.skips--; S.choice=null;
+    flipTo(next,()=>{
+      S.base=next; S.phase='choose';
+      addHistory(next,'넘김');
+      setMsg('기준 카드를 바꿨어요.');
+      render();
+    });
   }
 
-  function after(){
-    if(S.phase!=='done') return;
-    if(S.round>=S.rounds){ endGame(); return; }
-    S.base=S.next;                 // 공개된 카드가 다음 기준 카드
-    setupRound();
-  }
-
-  /* ---------- 종료/분석 ---------- */
-  function endGame(){
-    S.phase='end';
+  /* ---------- 결과 ---------- */
+  function finish(){
     const n=S.rounds;
-    const res={score:S.score,maxStreak:S.maxStreak,name:S.nick,date:Date.now()};
+    const res={score:S.score,maxStreak:S.maxStreak,name:$('nick').value.trim()||'참가자',date:Date.now()};
     const badges=[];
-    const me=S.personal[n];
-    if(better(res,me)){ S.personal[n]=res; badges.push('개인 최고 기록!'); }
+    if(better(res,S.personal[n])){ S.personal[n]=res; badges.push('개인 최고 기록!'); }
     const booth=loadBooth();
     if(better(res,booth[n])){ booth[n]=res; saveBooth(booth); badges.push('🏆 부스 신기록!'); }
 
-    const exp=S.log.reduce((a,l)=>a+l.pChosen,0);                     // 내 선택의 기대 정답 수
-    const best=S.log.reduce((a,l)=>a+l.pBest,0);                      // 매번 유리한 쪽을 고를 때 기대값
-    const rnd=S.log.reduce((a,l)=>{
-      const p=probs(l.base.r); return a+(p.high+p.low)/2; },0);       // 무작위 선택 기대값
-    const optRate=S.log.filter(l=>l.pChosen>=l.pBest-1e-9).length/n;
-    const acc=S.score/n;
+    const exp=S.log.reduce((a,l)=>a+l.p,0);
+    const best=S.log.reduce((a,l)=>a+l.best,0);
+    const good=S.log.filter(l=>l.p>=l.best-1e-9).length;
 
-    $('resTitle').textContent=`${S.nick}님의 결과`;
-    $('resSub').textContent=`${n}라운드 · 현재 카드와 같은 숫자는 제외하고 추첨`;
-    $('badges').innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
+    $('resTitle').textContent=`${res.name}님의 결과`;
+    $('resSub').textContent=`${n}라운드 · 건너뛰기 ${SKIPS-S.skips}회`;
+    $('badges').textContent=badges.join('  ');
     $('stScore').textContent=`${S.score}/${n}`;
-    $('stAcc').textContent=pct(acc);
+    $('stAcc').textContent=pct(S.score/n);
     $('stStreak').textContent=S.maxStreak;
-    $('stOpt').textContent=pct(optRate);
-
-    const rows=[
-      ['내 정답률',acc,'#5b9dff'],
-      ['내 선택의 기대값',exp/n,'#8fa0c2'],
-      ['무작위 선택',rnd/n,'#6b7a9c'],
-      ['항상 유리한 선택',best/n,'#2fbf8f']
-    ];
-    $('cmp').innerHTML=rows.map(r=>`<div class="row"><span>${r[0]}</span><div class="tr"><i style="background:${r[2]}" data-w="${r[1]*100}"></i></div><span class="val">${pct(r[1])}</span></div>`).join('');
-    setTimeout(()=>document.querySelectorAll('#cmp i').forEach(i=>i.style.width=i.dataset.w+'%'),60);
+    $('stOpt').textContent=pct(good/n);
+    $('cmp').innerHTML=[
+      ['내 정답률',S.score/n,'#ffd75e'],
+      ['내 선택의 기대값',exp/n,'#8fa8e0'],
+      ['무작위 선택',0.5,'#6377ad'],
+      ['항상 유리한 선택',best/n,'#5df0b4']
+    ].map(([t,v,c])=>`<div class="row"><span>${t}</span><div class="tr"><i style="width:${v*100}%;background:${c}"></i></div><b>${pct(v)}</b></div>`).join('');
 
     const diff=S.score-exp;
-    let luck = Math.abs(diff)<0.75 ? '기대값과 거의 비슷한 결과예요.'
-             : diff>0 ? `기대값보다 <b>${diff.toFixed(1)}개</b> 더 맞혔어요. 운이 좋았네요!`
-             : `기대값보다 <b>${(-diff).toFixed(1)}개</b> 덜 맞혔어요. 확률상 아쉬운 결과예요.`;
-    const missed=S.log.filter(l=>l.pChosen<l.pBest-1e-9);
-    let strat = missed.length===0
-      ? '모든 라운드에서 확률이 더 높은 쪽을 골랐어요. 👏'
-      : `${missed.length}번은 확률이 낮은 쪽을 골랐어요. (예: 기준 ${LABEL(missed[0].base.r)}에서 ${missed[0].choice.toUpperCase()} 선택, 확률 ${pct(missed[0].pChosen)})`;
-    $('insight').innerHTML=`
-      <p>• ${luck}</p>
-      <p>• ${strat}</p>
-      <p>• 기준 카드가 <b>7</b>이면 HIGH·LOW가 각각 50%, 멀어질수록 한쪽이 유리해져요. 예) 기준 3 → HIGH ${pct(probs(3).high)} / LOW ${pct(probs(3).low)}.</p>
-      <p>• 항상 유리한 쪽을 골라도 매번 맞히지는 못해요. 이것이 확률의 핵심이에요!</p>`;
+    const luck=Math.abs(diff)<0.75 ? '기대값과 거의 같은 결과예요.'
+      : diff>0 ? `기대값보다 ${diff.toFixed(1)}개 더 맞혔어요. 운이 좋았네요!`
+      : `기대값보다 ${(-diff).toFixed(1)}개 덜 맞혔어요.`;
+    const strat=good===n ? '모든 라운드에서 확률이 높은 쪽을 골랐어요. 👏' : `${n-good}번은 확률이 낮은 쪽을 골랐어요.`;
+    $('insight').innerHTML=`<p>• ${luck}</p><p>• ${strat}</p><p>• 확률 계산: HIGH = (13 − 현재 숫자) ÷ 12, LOW = (현재 숫자 − 1) ÷ 12</p><p>• 7은 50:50이고, A나 K에 가까울수록 한쪽이 유리해요.</p>`;
 
-    $('tbody').innerHTML=S.log.map((l,i)=>`<tr>
-      <td>${i+1}</td>
-      <td class="${l.base.red?'redtxt':''}">${l.base.s}${LABEL(l.base.r)}</td>
-      <td>${l.choice.toUpperCase()}</td>
-      <td class="${l.next.red?'redtxt':''}">${l.next.s}${LABEL(l.next.r)}</td>
-      <td>${pct(l.pChosen)}</td>
-      <td class="${l.ok?'ok':'bad'}">${l.ok?'정답':'오답'}</td></tr>`).join('');
-    renderRecords();
-    show('scResult');
-    window.scrollTo({top:0,behavior:'smooth'});
+    const cell=c=>`<td style="${c.red?'color:#ff8b9a':''}">${c.s}${label(c.r)}</td>`;
+    $('tbody').innerHTML=S.log.map((l,i)=>`<tr><td>${i+1}</td>${cell(l.base)}<td>${l.choice.toUpperCase()}</td>${cell(l.next)}<td>${pct(l.p)}</td><td class="${l.ok?'okc':'badc'}">${l.ok?'정답':'오답'}</td></tr>`).join('');
+
+    timer=setTimeout(()=>{ $('ovResult').classList.add('open'); $('ovResult').scrollTop=0; },900);
   }
 
-  /* ---------- 흐름 ---------- */
-  function toStart(clearPersonal){
-    if(clearPersonal){ S.personal={}; $('nick').value=''; }
-    resetGameState(); S.phase='start';
-    show('scStart'); renderRecords();
-    window.scrollTo({top:0,behavior:'smooth'});
+  function nextPerson(){
+    if(!['idle','end'].includes(S.phase) && !confirm('진행 중인 게임을 끝내고 다음 참가자로 넘어갈까요?')) return;
+    S.personal={}; $('nick').value='';
+    $('ovResult').classList.remove('open');
+    reset();
+  }
+
+  function changeRounds(step){
+    const i=ROUNDS.indexOf(S.rounds)+step;
+    if(i<0||i>=ROUNDS.length) return;
+    S.rounds=ROUNDS[i];
+    reset();
   }
 
   /* ---------- 이벤트 ---------- */
-  $('segRounds').addEventListener('click',e=>{
-    const b=e.target.closest('button'); if(!b) return;
-    S.rounds=+b.dataset.r;
-    document.querySelectorAll('#segRounds button').forEach(x=>x.classList.toggle('on',x===b));
-    renderRecords();
-  });
-  $('btnStart').onclick=startGame;
   $('btnHigh').onclick=()=>choose('high');
   $('btnLow').onclick=()=>choose('low');
-  $('cardNext').onclick=reveal;
-  $('btnAfter').onclick=after;
-  $('btnAgain').onclick=()=>{ resetGameState(); S.hint=$('hint').checked; S.base=drawFirst(); S.phase='play'; show('scPlay'); setupRound(true); };
-  const nextPerson=()=>{
-    if(S.phase==='play'||['choose','picked','revealing','done'].includes(S.phase)){
-      if(!confirm('진행 중인 게임을 종료하고 다음 참가자로 넘어갈까요?')) return;
-    }
-    toStart(true);
+  $('card').onclick=reveal;
+  $('btnSkip').onclick=skip;
+  $('btnMain').onclick=()=>{
+    if(['idle','end'].includes(S.phase)) start();
+    else if(confirm('이번 게임을 그만할까요?')) reset();
   };
+  $('btnMinus').onclick=()=>changeRounds(-1);
+  $('btnPlus').onclick=()=>changeRounds(1);
   $('btnNext').onclick=nextPerson;
   $('btnNext2').onclick=nextPerson;
+  $('btnAgain').onclick=()=>{ $('ovResult').classList.remove('open'); start(); };
+  $('btnClose').onclick=()=>$('ovResult').classList.remove('open');
+  $('btnSetting').onclick=()=>$('ovSetting').classList.add('open');
+  $('btnSettingClose').onclick=()=>$('ovSetting').classList.remove('open');
+  $('hint').onchange=render;
   $('btnReset').onclick=()=>{
     if(confirm('부스 최고 기록을 모두 삭제할까요?')){
       try{ localStorage.removeItem(KEY); }catch(e){}
-      renderRecords();
+      render();
     }
   };
   document.addEventListener('keydown',e=>{
-    if(!$('scPlay').classList.contains('active')) return;
-    if(e.target.tagName==='INPUT') return;
-    if(e.key==='ArrowUp'&&!$('btnHigh').disabled) choose('high');
-    else if(e.key==='ArrowDown'&&!$('btnLow').disabled) choose('low');
-    else if(e.key==='Enter'||e.key===' '){
-      if(S.phase==='done'){ e.preventDefault(); after(); }
-    }
+    if(e.target.tagName==='INPUT'||document.querySelector('.overlay.open')) return;
+    if(e.key==='ArrowUp'){ e.preventDefault(); choose('high'); }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); choose('low'); }
+    else if((e.key==='Enter'||e.key===' ')&&e.target.tagName!=='BUTTON'&&S.phase==='picked'){ e.preventDefault(); reveal(); }
   });
 
-  renderRecords();
+  reset();
 })();
 </script>
 </body>
