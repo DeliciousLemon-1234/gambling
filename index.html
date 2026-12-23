@@ -112,7 +112,37 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
 
 <script>
 'use strict';
-const RATE = 1.0;          // 배당 상승폭. 클수록 빨리 오름
+// 성공하면 더해지는 배당. 현재 카드별로 숫자만 고치면 됩니다.
+const GAIN = {
+  high: {          // HIGH로 성공했을 때
+    A: 0.04,
+    2: 0.09,
+    3: 0.14,
+    4: 0.25,
+    5: 0.33,
+    6: 0.42,
+    7: 0.5,
+    8: 0.59,
+    9: 0.72,
+    10: 0.85,
+    J: 0.92,
+    Q: 1.00
+  },
+  low: {           // LOW로 성공했을 때
+    2: 1.00,
+    3: 0.92,
+    4: 0.85,
+    5: 0.72,
+    6: 0.59,
+    7: 0.5,
+    8: 0.42,
+    9: 0.33,
+    10: 0.25,
+    J: 0.14,
+    Q: 0.09,
+    K: 0.04
+  }
+};
 const PRESETS = [1,2,3,4,5,7,10,15,20];
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -278,8 +308,7 @@ async function reveal(){
   if (!tie && !win) { odds = 0; end(); return; }
 
   if (win) {
-    const chance = (picked === 'high' ? 13 - base.r : base.r - 1) * 4 / 51;
-    odds = Math.round(odds * (1 + (1 - chance) * RATE) * 100) / 100;
+    odds = Math.round((odds + GAIN[picked][label(base.r)]) * 100) / 100;
     streak++;
     if (streak > bestStreak) { bestStreak = streak; save('highlow.best', bestStreak); }
     addMini(card);
