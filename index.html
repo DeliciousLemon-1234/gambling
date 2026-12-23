@@ -38,8 +38,14 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes appear{from{opacity:0}}
 
-.odds{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.odds{position:relative;display:flex;height:44px;font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .odds.lost{color:#e8636a}
+.odds .col{height:1em;overflow:hidden}
+.odds .reel{display:block;transition-property:transform;transition-timing-function:cubic-bezier(.2,.7,.2,1)}
+.odds .reel i{display:block;height:1em;font-style:normal;text-align:center}
+.odds.up{animation:gold 1.5s ease,pop .4s ease .85s}
+@keyframes gold{0%,70%{color:#ffd866}}
+@keyframes pop{50%{transform:scale(1.25)}}
 .note{height:22px;font-size:15px;color:#aab2c5}
 
 .controls{display:flex;justify-content:center;align-items:center;gap:14px;height:76px}
@@ -213,7 +219,12 @@ function render(){
   $('cur').textContent = streak;
   $('bestStreak').textContent = bestStreak;
   $('bestResult').textContent = bestResult.toLocaleString();
-  $('odds').textContent = odds.toFixed(2) + 'x';
+  const text = odds.toFixed(2) + 'x';
+  if ($('odds').dataset.v !== text) {
+    $('odds').dataset.v = text;
+    $('odds').textContent = text;
+    $('odds').classList.remove('up');
+  }
   $('odds').classList.toggle('lost', odds === 0);
   const playing = phase === 'choose' || phase === 'anim';
   $('setup').hidden = playing;
@@ -228,6 +239,26 @@ function render(){
     $(k).classList.toggle('off', choice !== null && choice !== k);
   }
   $('next').classList.toggle('ready', can && choice !== null);
+}
+
+/* ---------- 배당 올라가는 효과 ---------- */
+function rollOdds(from, to){
+  const el = $('odds');
+  const next = to.toFixed(2), prev = from.toFixed(2).padStart(next.length, '0');
+  let order = 0;
+  el.dataset.v = next + 'x';
+  el.innerHTML = [...next].map((ch, i) => {
+    if (ch === '.') return '<span>.</span>';
+    const a = Number(prev[i]), diff = (Number(ch) - a + 10) % 10;
+    // 정수 자리는 오른 만큼만, 소수 자리는 한 바퀴 더 돌고 멈춤
+    const steps = i < next.indexOf('.') ? diff : 10 + diff;
+    const nums = Array.from({length: steps + 1}, (_, n) => `<i>${(a + n) % 10}</i>`).join('');
+    return `<span class="col"><span class="reel" data-steps="${steps}" style="transition-duration:${0.6 + 0.15 * order++}s">${nums}</span></span>`;
+  }).join('') + '<span>x</span>';
+  el.classList.remove('up');
+  void el.offsetWidth;
+  el.classList.add('up');
+  el.querySelectorAll('.reel').forEach(r => r.style.transform = `translateY(-${r.dataset.steps}em)`);
 }
 
 /* ---------- 화면 맞춤 ---------- */
@@ -324,10 +355,12 @@ async function reveal(){
   if (!tie && !win) { odds = 0; end(); return; }
 
   if (win) {
+    const before = odds;
     odds = Math.round((odds + GAIN[picked][label(base.r)]) * 100) / 100;
     streak++;
     if (streak > bestStreak) { bestStreak = streak; save('highlow.best', bestStreak); }
     addMini(card);
+    rollOdds(before, odds);                       // 카드 이동과 동시에 진행
   } else {
     $('note').textContent = '같은 숫자 통과';
   }
