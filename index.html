@@ -6,14 +6,16 @@
 <title>High-Low</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--ch:clamp(210px,40vh,340px);--cw:calc(var(--ch) * 5 / 7)}
+:root{--ch:clamp(200px,calc(100vh - 436px),340px);--cw:calc(var(--ch) * 5 / 7)}
 body{background:#171d2b;color:#e9ecf3;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
 .wrap{max-width:960px;min-height:100vh;margin:0 auto;padding:22px 24px;display:flex;flex-direction:column}
 
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:16px;border-bottom:1px solid #2b3346}
 h1{font-size:28px;letter-spacing:-.02em}
-.records{display:flex;gap:28px;color:#8d96ab;font-size:14px}
+.records{display:flex;align-items:center;gap:28px;color:#8d96ab;font-size:14px}
 .records b{margin-left:8px;color:#fff;font-size:20px;font-variant-numeric:tabular-nums}
+#reset{width:52px;height:52px;background:#3a4359;border:0;border-radius:6px;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#reset:disabled{opacity:.35;cursor:default}
 
 .strip{position:relative;height:108px;margin-top:18px}
 .mini{position:absolute;top:0;left:0;width:56px;transform-origin:top left;transition:transform .45s ease,opacity .45s ease;z-index:2}
@@ -54,6 +56,12 @@ button.btn{height:64px;border:0;border-radius:8px;font:inherit;font-weight:700;c
 #start{width:140px;background:#e9ecf3;color:#171d2b;font-size:20px}
 input{width:220px;height:64px;background:#10141f;border:1px solid #394259;border-radius:8px;color:#fff;font:inherit;font-size:24px;text-align:center}
 input:focus{outline:2px solid #6c8fe0;border-color:transparent}
+.amount{position:relative}
+.amount input{display:block}
+.presets{position:absolute;left:0;bottom:72px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;background:#10141f;border:1px solid #394259;border-radius:8px;z-index:5}
+.presets[hidden]{display:none}
+.presets button{height:44px;background:#2c354a;border:0;border-radius:6px;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.presets button:hover,.presets button.on{background:#2f6fd6}
 
 @media (max-width:600px){
   :root{--cw:40vw;--ch:56vw}
@@ -71,8 +79,9 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
     <h1>High-Low</h1>
     <div class="records">
       <div>현재<b id="cur">0</b></div>
-      <div>개인 최고<b id="mine">0</b></div>
-      <div>부스 최고<b id="booth">0</b></div>
+      <div>최고 연속<b id="bestStreak">0</b></div>
+      <div>최고 결과<b id="bestResult">0</b></div>
+      <button type="button" id="reset">초기화</button>
     </div>
   </header>
 
@@ -88,7 +97,10 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
   </main>
 
   <form class="controls" id="setup">
-    <input type="number" id="amount" min="1" max="1000000000" step="1" value="100" required aria-label="숫자">
+    <div class="amount" id="amountBox">
+      <input type="number" id="amount" min="1" max="1000000000" step="1" value="1" required aria-label="숫자" autocomplete="off">
+      <div class="presets" id="presets" hidden></div>
+    </div>
     <button class="btn" id="start">시작</button>
   </form>
   <div class="controls" id="game" hidden>
@@ -101,7 +113,7 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
 <script>
 'use strict';
 const RATE = 0.5;          // 배당 상승폭. 클수록 빨리 오름
-const KEY = 'highlow.best';
+const PRESETS = [1,2,3,4,5,7,10,15,20];
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -148,10 +160,11 @@ const BACK = `<svg viewBox="0 0 250 350"><defs><pattern id="p" width="18" height
 document.querySelectorAll('.back').forEach(el => el.innerHTML = BACK);
 
 /* ---------- 상태 ---------- */
-let base, choice = null, odds = 1, streak = 0, mine = 0, amount = 100, phase = 'idle';
-let booth = 0;
-try { booth = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
-const saveBooth = () => { try { localStorage.setItem(KEY, booth); } catch (e) {} };
+let base, choice = null, odds = 1, streak = 0, amount = 1, phase = 'idle';
+const load = k => { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } };
+const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let bestStreak = load('highlow.best');
+let bestResult = load('highlow.result');
 
 const same = (a, b) => a && a.r === b.r && a.s === b.s;
 function draw(exclude){                       // 새 카드 팩, 현재 카드만 제외
@@ -162,13 +175,14 @@ function draw(exclude){                       // 새 카드 팩, 현재 카드�
 
 function render(){
   $('cur').textContent = streak;
-  $('mine').textContent = mine;
-  $('booth').textContent = booth;
+  $('bestStreak').textContent = bestStreak;
+  $('bestResult').textContent = bestResult.toLocaleString();
   $('odds').textContent = odds.toFixed(2) + 'x';
   $('odds').classList.toggle('lost', odds === 0);
   const playing = phase === 'choose' || phase === 'anim';
   $('setup').hidden = playing;
   $('game').hidden = !playing;
+  $('reset').disabled = playing;
   const can = phase === 'choose';
   $('high').disabled = !can || base.r === 13;
   $('low').disabled = !can || base.r === 1;
@@ -221,6 +235,7 @@ function openCard(el, c){ el.querySelector('.front').innerHTML = face(c); el.cla
 $('setup').onsubmit = async e => {
   e.preventDefault();
   if (phase !== 'idle') return;
+  $('presets').hidden = true;
   amount = Math.floor(Number($('amount').value));
   if (!(amount >= 1)) return;
   phase = 'anim'; odds = 1; streak = 0; choice = null;
@@ -266,11 +281,10 @@ async function reveal(){
     const chance = (picked === 'high' ? 13 - base.r : base.r - 1) * 4 / 51;
     odds = Math.round(odds * (1 + (1 - chance) * RATE) * 100) / 100;
     streak++;
-    mine = Math.max(mine, streak);
-    if (streak > booth) { booth = streak; saveBooth(); }
+    if (streak > bestStreak) { bestStreak = streak; save('highlow.best', bestStreak); }
     addMini(card);
   } else {
-    $('note').textContent = '같은 숫자';
+    $('note').textContent = '같은 숫자 통과';
   }
   render();
   await sleep(350);
@@ -300,6 +314,7 @@ function end(){
   phase = 'idle';
   choice = null;
   const total = Math.round(amount * odds * 100) / 100;
+  if (total > bestResult) { bestResult = total; save('highlow.result', bestResult); }
   $('note').textContent = `${amount.toLocaleString()} × ${odds.toFixed(2)} = ${total.toLocaleString()}`;
   render();
 }
@@ -308,13 +323,35 @@ $('high').onclick = () => choose('high');
 $('low').onclick = () => choose('low');
 $('next').onclick = reveal;
 $('stop').onclick = () => { if (phase === 'choose' && streak > 0) end(); };
+$('reset').onclick = () => {
+  if (!confirm('최고 기록을 초기화할까요?')) return;
+  bestStreak = 0; bestResult = 0;
+  save('highlow.best', 0); save('highlow.result', 0);
+  render();
+};
+
+/* ---------- 숫자 선택 ---------- */
+const markPreset = () => {
+  for (const b of $('presets').children) b.classList.toggle('on', b.textContent === $('amount').value);
+};
+for (const n of PRESETS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = n;
+  b.onclick = () => { $('amount').value = n; $('presets').hidden = true; };
+  $('presets').appendChild(b);
+}
+const openPresets = () => { markPreset(); $('presets').hidden = false; };
+$('amount').onfocus = openPresets;
+$('amount').onclick = openPresets;
+$('amount').oninput = markPreset;
+document.addEventListener('pointerdown', e => { if (!$('amountBox').contains(e.target)) $('presets').hidden = true; });
+$('start').addEventListener('focus', () => $('presets').hidden = true);
+
 window.addEventListener('resize', () => trim(capacity()));
 
 document.addEventListener('keydown', e => {
-  if (e.shiftKey && e.key === 'Delete') {       // 운영자용: 부스 기록 삭제
-    if (confirm('부스 최고 기록을 삭제할까요?')) { booth = 0; saveBooth(); render(); }
-    return;
-  }
+  if (e.key === 'Escape') $('presets').hidden = true;
   if (phase !== 'choose') return;
   if (e.key === 'ArrowUp') { e.preventDefault(); choose('high'); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); choose('low'); }
