@@ -6,7 +6,7 @@
 <title>High-Low</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--ch:clamp(200px,calc(100vh - 436px),340px);--cw:calc(var(--ch) * 5 / 7)}
+:root{--ch:340px;--cw:calc(var(--ch) * 5 / 7)}
 body{background:#171d2b;color:#e9ecf3;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
 .wrap{max-width:960px;min-height:100vh;margin:0 auto;padding:22px 24px;display:flex;flex-direction:column}
 
@@ -62,6 +62,12 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
 .presets[hidden]{display:none}
 .presets button{height:44px;background:#2c354a;border:0;border-radius:6px;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
 .presets button:hover,.presets button.on{background:#2f6fd6}
+
+/* PC·TV: 화면 비율에 맞춰 전체를 같은 비율로 축소·확대 */
+@media (min-width:601px){
+  body{overflow:hidden;min-height:0}
+  .wrap{position:fixed;left:50%;top:50%;width:960px;max-width:none;min-height:0;transform:translate(-50%,-50%) scale(var(--fit,1))}
+}
 
 @media (max-width:600px){
   :root{--cw:40vw;--ch:56vw}
@@ -224,6 +230,16 @@ function render(){
   $('next').classList.toggle('ready', can && choice !== null);
 }
 
+/* ---------- 화면 맞춤 ---------- */
+let fitScale = 1;
+function fit(){
+  const wrap = document.querySelector('.wrap');
+  fitScale = matchMedia('(min-width:601px)').matches
+    ? Math.min(innerWidth / wrap.offsetWidth, innerHeight / wrap.offsetHeight)
+    : 1;
+  document.documentElement.style.setProperty('--fit', fitScale);
+}
+
 /* ---------- 상단 카드 ---------- */
 const STEP = 66;
 let minis = [];
@@ -250,7 +266,7 @@ function addMini(card){
   // 큰 카드 위치에서 위로 올라가기
   const from = $('next').getBoundingClientRect(), to = $('strip').getBoundingClientRect();
   el.style.transition = 'none';
-  el.style.transform = `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${from.width / 56 || 1})`;
+  el.style.transform = `translate(${(from.left - to.left) / fitScale}px,${(from.top - to.top) / fitScale}px) scale(${from.width / fitScale / 56 || 1})`;
   $('strip').appendChild(el);
   el.getBoundingClientRect();
   el.style.transition = '';
@@ -319,7 +335,7 @@ async function reveal(){
   await sleep(350);
 
   // 공개한 카드를 현재 카드 자리로 이동
-  const dx = $('now').getBoundingClientRect().left - nextEl.getBoundingClientRect().left;
+  const dx = ($('now').getBoundingClientRect().left - nextEl.getBoundingClientRect().left) / fitScale;
   nextEl.style.zIndex = 1;
   nextEl.style.transition = 'transform .4s ease';
   nextEl.style.transform = `translateX(${dx}px)`;
@@ -377,7 +393,7 @@ $('amount').oninput = markPreset;
 document.addEventListener('pointerdown', e => { if (!$('amountBox').contains(e.target)) $('presets').hidden = true; });
 $('start').addEventListener('focus', () => $('presets').hidden = true);
 
-window.addEventListener('resize', () => trim(capacity()));
+window.addEventListener('resize', () => { fit(); trim(capacity()); });
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('presets').hidden = true;
@@ -388,6 +404,7 @@ document.addEventListener('keydown', e => {
 });
 
 render();
+fit();
 </script>
 </body>
 </html>
