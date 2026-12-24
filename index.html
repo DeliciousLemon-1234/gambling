@@ -63,7 +63,7 @@ button.btn{height:64px;border:0;border-radius:8px;font:inherit;font-weight:700;c
 input{width:220px;height:64px;background:#10141f;border:1px solid #394259;border-radius:8px;color:#fff;font:inherit;font-size:24px;text-align:center}
 input:focus{outline:2px solid #6c8fe0;border-color:transparent}
 .amount{position:relative}
-.amount input{display:block}
+.amount input{display:block;cursor:pointer;caret-color:transparent;user-select:none}
 .presets{position:absolute;left:0;bottom:72px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;background:#10141f;border:1px solid #394259;border-radius:8px;z-index:5}
 .presets[hidden]{display:none}
 .presets button{height:44px;background:#2c354a;border:0;border-radius:6px;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
@@ -110,7 +110,7 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
 
   <form class="controls" id="setup">
     <div class="amount" id="amountBox">
-      <input type="number" id="amount" min="1" max="1000000000" step="1" value="500" required aria-label="숫자" autocomplete="off">
+      <input type="text" id="amount" value="500" readonly inputmode="none" aria-label="숫자" autocomplete="off">
       <div class="presets" id="presets" hidden></div>
     </div>
     <button class="btn" id="start">시작</button>
@@ -422,7 +422,6 @@ for (const n of PRESETS) {
 const openPresets = () => { markPreset(); $('presets').hidden = false; };
 $('amount').onfocus = openPresets;
 $('amount').onclick = openPresets;
-$('amount').oninput = markPreset;
 document.addEventListener('pointerdown', e => { if (!$('amountBox').contains(e.target)) $('presets').hidden = true; });
 $('start').addEventListener('focus', () => $('presets').hidden = true);
 
