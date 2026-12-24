@@ -110,7 +110,7 @@ input:focus{outline:2px solid #6c8fe0;border-color:transparent}
 
   <form class="controls" id="setup">
     <div class="amount" id="amountBox">
-      <input type="number" id="amount" min="1" max="1000000000" step="1" value="1" required aria-label="숫자" autocomplete="off">
+      <input type="number" id="amount" min="1" max="1000000000" step="1" value="500" required aria-label="숫자" autocomplete="off">
       <div class="presets" id="presets" hidden></div>
     </div>
     <button class="btn" id="start">시작</button>
@@ -155,7 +155,7 @@ const GAIN = {
     K: 0.04
   }
 };
-const PRESETS = [1,2,3,4,5,6];
+const PRESETS = [500,1000,1500,2000,2500,3000];
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
